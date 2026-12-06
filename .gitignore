@@ -1,0 +1,14 @@
+# reports and caches
+model-oracle-report.*
+audit.*
+*.local.json
+
+# node
+node_modules/
+npm-debug.log*
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
