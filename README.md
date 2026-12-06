@@ -87,6 +87,7 @@ The key is never written to any output file.
 | **SAME FAMILY** | right model family, different version/size |
 | **SWAPPED** | a different model family answers |
 | **MIXED** | the two runs disagree — a router behind one name sends requests to different models |
+| **REPLAY/SPOOF** | the endpoint returned the **same canned numbers** to every prompt (even a 5-number request), i.e. the fingerprint was deliberately poisoned; the "real model" column cannot be trusted |
 | **WEAK** | only one usable answer, verdict is a guess |
 | **NO REFERENCE** | claimed family is not in the library (e.g. llama, mistral); real model is still shown |
 | **NO DATA** | the endpoint did not return a usable batch (dead, 4xx/5xx, or reasoning eats all tokens) |
@@ -104,11 +105,14 @@ Extra columns:
 2. Availability: one tiny chat request per model → alive / HTTP status / latency / reported model / usage.
 3. Fingerprint: two requests, each asking for N random integers 1–355, "one at a time, no patterns".
    Models have stable biases in how they pick such numbers.
-4. The numbers are matched against 70 reference models with a frequency + positional ranker
+4. Anti-spoof probe: if both answers open with the same numbers, a third request asks for just 5 numbers.
+   If those 5 are the same again, the endpoint is replaying a list planted in its hidden prompt and the
+   verdict becomes **REPLAY/SPOOF**.
+5. The numbers are matched against 70 reference models with a frequency + positional ranker
    (`verify-core.js` + `bank.json` + `rk.bin` from modelbank.ai).
-5. Verdict is derived from top-1 probability, family share, and whether the two runs agree.
+6. Verdict is derived from top-1 probability, family share, and whether the two runs agree.
 
-Each model costs about 4 small requests (roughly 2–4K output tokens total).
+Each model costs about 5 small requests (roughly 2–4K output tokens total).
 
 ## Caveats
 
